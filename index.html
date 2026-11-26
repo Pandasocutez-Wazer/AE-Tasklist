@@ -136,6 +136,7 @@ button,input,select{font:inherit;color:inherit}
 .pick{max-height:150px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;font-size:.78rem;padding:8px;border:1px solid var(--bd);border-radius:12px;margin-top:8px}
 .btn.danger{background:#ef4444}.btn.gray{background:var(--mut)}.btn:disabled{opacity:.5}
 .amsg{font-size:.82rem;margin-top:8px;min-height:1.2em}
+.still .r,.still .st{animation:none}
 @media(max-width:640px){.r{grid-template-columns:30px 1fr}.cd{grid-column:2;grid-row:auto;justify-self:start}.dts{grid-column:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -252,7 +253,7 @@ const DEMO_T=[
 {id:11,t:'Homework 4: Fourier Series',s:'m',ty:'work',up:ago(400),st:at(-14,8),due:at(-9,23,59),d:'ส่งแล้วตามกำหนด (ตัวอย่างงานที่ผ่านมา)'}
 ];
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let SUB={},T=[],done=[],SID='',TOK='',CAN=false,AT='',pending=0,poll=0,ldT=0;
+let SUB={},T=[],done=[],SIG='',SID='',TOK='',CAN=false,AT='',pending=0,poll=0,ldT=0;
 const API_URL='https://script.google.com/macros/s/AKfycbyPF09jzn1hAp2ngF-z5aez5usohPtXS7badIlzxCoomWcXECj8rk5F54Dtas8cFBp6Lg/exec'; // ← วาง Web App URL จาก Apps Script ตรงนี้ (ว่างไว้ = โหมดสาธิต)
 const ADMIN_DEMO='6920504529',PAL=['#6366f1','#10b981','#f59e0b','#ec4899','#0ea5e9','#8b5cf6','#ef4444','#14b8a6'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -283,7 +284,8 @@ const sv=t=>{$('#sv').textContent=t};
 async function loadData(){
   const r=await call('load');
   if(!r.ok){if(r.relogin)logout();else sv('โหลดไม่สำเร็จ: '+r.error);return r}
-  setCourses(r.courses);T=r.tasks;done=r.done;fillSub();render();
+  const sig=JSON.stringify([r.tasks,r.done,r.courses]);
+  if(sig!==SIG){const first=!SIG;SIG=sig;setCourses(r.courses);T=r.tasks;done=r.done;fillSub();render(first)}
   sv('ซิงก์ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour12:false}));return r;
 }
 async function saveDone(id,v){
@@ -328,7 +330,8 @@ function row(x,i){
   <div class="dts">${w?`<div class="dt"><small>เริ่มส่งได้</small>${fd(x.st)}</div>`:''}${x.due?`<div class="dt"><small>${w?'ส่งภายใน':'วัน-เวลา'}</small>${fd(x.due)} · ${ft(x.due)}</div>`:'<div class="dt"><small>อัปเดต</small>'+fd(x.up)+'</div>'}</div>
   <div class="cd ${cl}">${tx}</div></div>`;
 }
-function render(){
+function render(anim){
+  $('#app').classList.toggle('still',!anim);
   stats();
   $$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));
   $$('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===S.s));
@@ -365,8 +368,10 @@ function openM(id){
   ${x.link?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">เปิดใน Classroom</a>`:''}<button class="btn" id="mc">ปิด</button>`;
   $('#mask').classList.add('show');$('#mc').focus();$('#mc').onclick=()=>$('#mask').classList.remove('show');
 }
+function refreshCd(){$$('.r').forEach(el=>{const x=T.find(t=>t.id==el.dataset.id),cd=el.querySelector('.cd');if(!x||!cd)return;const[c,t]=status(x);if(cd.textContent!==t){cd.textContent=t;cd.className='cd '+c}})}
 function tick(){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
+  if(d.getSeconds()===0&&SID&&T.length&&!$('#list').hidden)refreshCd();
   $('#clock').innerHTML=`${p(d.getHours())}:${p(d.getMinutes())}<span class="s">:${p(d.getSeconds())}</span>`;
   $('#today').textContent=d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 }
@@ -378,7 +383,7 @@ async function enter(){
   clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!pending&&SID)loadData()},20000);
 }
 function logout(){
-  clearInterval(poll);SID=TOK=AT='';CAN=false;['sid','tok','can'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  clearInterval(poll);SIG='';SID=TOK=AT='';CAN=false;['sid','tok','can'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   $('#app').hidden=true;$('#login').hidden=false;adm(false);loading(false);
 }
 function show(){
@@ -449,8 +454,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-th],[data-v],[data-s],.ch,.r,#mask');
   if(!t)return;
   if(t.dataset.th)return theme(t.dataset.th);
-  if(t.dataset.v){S.v=t.dataset.v;return render()}
-  if(t.dataset.s){S.s=t.dataset.s;return render()}
+  if(t.dataset.v){S.v=t.dataset.v;return render(true)}
+  if(t.dataset.s){S.s=t.dataset.s;return render(true)}
   if(t.id==='mask'){if(e.target.id==='mask')t.classList.remove('show');return}
   if(e.target.closest('.ck')){
     const id=T.find(x=>x.id==t.dataset.id).id,i=done.indexOf(id);i<0?done.push(id):done.splice(i,1);saveDone(id,i<0);return render()}
