@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="glass">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตารางงาน Classroom</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="glass"]{--bg1:#dbeafe;--bg2:#ede9fe;--card:rgba(255,255,255,.55);--bd:rgba(255,255,255,.8);--tx:#1e293b;--mut:#64748b;--ac:#6366f1;--ac2:#ec4899;--blob1:#93c5fd;--blob2:#c4b5fd;--sh:0 8px 30px rgba(99,102,241,.15)}
+[data-theme="night"]{--bg1:#0f0a24;--bg2:#06201e;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.15);--tx:#ede9fe;--mut:#a5b4c8;--ac:#34d399;--ac2:#22d3ee;--blob1:#7c3aed;--blob2:#10b981;--sh:0 8px 30px rgba(0,0,0,.4)}
+[data-theme="cream"]{--bg1:#fbf1e1;--bg2:#f1dcc0;--card:rgba(255,250,240,.7);--bd:rgba(160,110,60,.25);--tx:#4a3420;--mut:#8a6d52;--ac:#c2773a;--ac2:#e11d48;--blob1:#f4c98f;--blob2:#e8a87c;--sh:0 8px 24px rgba(160,110,60,.18)}
+[data-theme="petal"]{--bg1:#ffe4ef;--bg2:#e0f2ff;--card:rgba(255,255,255,.6);--bd:rgba(255,255,255,.9);--tx:#4b2a43;--mut:#8b6a85;--ac:#ec4899;--ac2:#8b5cf6;--blob1:#fbcfe8;--blob2:#bae6fd;--sh:0 8px 28px rgba(236,72,153,.15)}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:var(--tx);background:var(--bg1);background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));overflow-x:hidden;transition:background .6s,color .4s}
+button,input,select{font:inherit;color:inherit}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;animation:float 14s ease-in-out infinite;pointer-events:none;transition:background .8s}
+.b1{width:340px;height:340px;background:var(--blob1);top:-80px;left:-80px}
+.b2{width:400px;height:400px;background:var(--blob2);bottom:-120px;right:-100px;animation-delay:-6s}
+.b3{width:260px;height:260px;background:var(--ac);top:40%;left:45%;opacity:.25;animation-duration:19s}
+@keyframes float{50%{transform:translate(40px,30px) scale(1.12)}}
+.wrap{position:relative;z-index:1;max-width:1150px;margin:0 auto}
+.glass{background:var(--card);border:1px solid var(--bd);border-radius:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh);transition:background .6s,border-color .6s}
+.title{text-align:center;font-size:clamp(1.05rem,3vw,1.7rem);font-weight:500;margin:4px 0 16px;line-height:1.5;animation:titleIn 1s cubic-bezier(.22,1,.36,1) both}
+.title span{font-weight:600;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s ease-in-out infinite}
+@keyframes titleIn{from{opacity:0;transform:translateY(-24px);letter-spacing:.12em}}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.top{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 22px;animation:drop .7s cubic-bezier(.2,.9,.3,1.2) both}
+.top::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none;animation:sweep 6s 1.2s infinite}
+@keyframes sweep{to{transform:translateX(120%)}}
+@keyframes drop{from{opacity:0;transform:translateY(-30px)}}
+.clock{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ac)}
+.clock .s{display:inline-block;animation:tick .5s cubic-bezier(.22,1,.36,1)}
+@keyframes tick{0%{transform:translateY(-40%) scale(1.25);opacity:.2}100%{transform:none;opacity:1}}
+.now{flex:1;min-width:190px;font-weight:500}
+.now small{display:block;font-size:.75rem;color:var(--mut);font-weight:300}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:8px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
+.pill{font-size:.8rem;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);cursor:pointer;transition:.25s}
+.pill:hover{transform:translateY(-2px)}
+.pill.on{background:var(--ac);color:#fff;border-color:var(--ac);animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(14px)}}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 2px 0}
+.row2 .lbl{font-size:.8rem;color:var(--mut);margin-right:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
+.st{padding:14px 16px;animation:pop .6s cubic-bezier(.2,.9,.3,1.3) backwards}
+.st b{display:block;font-size:1.7rem;font-weight:600;line-height:1.2}
+.st small{color:var(--mut);font-size:.78rem}
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+.tool input[type=search],.tool select{padding:7px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);outline:0;font-size:.85rem}
+.tool input:focus-visible,.tool select:focus-visible,.pill:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tool select option{color:#1e293b}
+.list{display:grid;gap:10px;margin-top:14px}
+.r{display:grid;grid-template-columns:34px 1fr auto;gap:6px 12px;align-items:center;padding:12px 16px;border-left:6px solid var(--c);cursor:pointer;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) backwards}
+.r:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 14px 26px rgba(0,0,0,.18)}
+.r.done{opacity:.55}.r.done .m b{text-decoration:line-through}
+.m b{display:block;font-weight:500;line-height:1.4}
+.m small{color:var(--mut);font-size:.78rem}
+.tag{display:inline-block;font-size:.68rem;padding:1px 8px;border-radius:99px;margin-left:4px;color:#fff;background:var(--ac)}
+.tag.new{background:var(--ac2)}
+.dt{font-size:.82rem;line-height:1.35}.dt small{display:block;color:var(--mut);font-size:.7rem}
+.dts{display:flex;gap:18px;grid-column:2/3}
+.cd{grid-column:3;grid-row:1/3;font-size:.78rem;font-weight:500;padding:6px 12px;border-radius:99px;color:#fff;text-align:center;white-space:nowrap}
+.s-over{background:#64748b}.s-urg{background:#ef4444;animation:glow 2s infinite}.s-soon{background:#f59e0b}.s-ok{background:#22c55e}.s-none{background:var(--mut)}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(239,68,68,.25),0 0 18px 3px rgba(239,68,68,.5)}}
+.ck{position:relative;width:26px;height:26px}
+.ck input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.ck i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-style:normal;color:#fff;font-size:.8rem;transition:.3s}
+.ck input:checked+i{background:var(--ac);border-color:var(--ac);transform:scale(1.1)}
+.ck input:focus-visible+i{outline:2px solid var(--ac);outline-offset:2px}
+.empty{text-align:center;padding:30px;color:var(--mut)}
+.calbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.calbar h2{font-size:1.1rem;font-weight:500}
+.scroll{overflow-x:auto;padding:12px;margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-width:680px}
+.cal .h{text-align:center;font-size:.78rem;color:var(--mut);padding:4px}
+.cell{min-height:98px;border:1px dashed var(--bd);border-radius:12px;padding:4px;font-size:.7rem;transition:background .3s}
+.cell:hover{background:rgba(255,255,255,.18)}
+.cell>span{display:block;font-size:.72rem;color:var(--mut);margin-bottom:2px}
+.cell.today{box-shadow:0 0 0 2px var(--ac);animation:tg 2.4s infinite}
+.cell.today>span{color:var(--ac);font-weight:600}
+@keyframes tg{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 30%,transparent)}}
+.ch{display:block;width:100%;border:0;text-align:left;border-radius:6px;padding:2px 5px;margin-top:2px;font-size:.66rem;line-height:1.3;cursor:pointer;background:var(--c);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:transform .25s}
+.ch:hover{transform:scale(1.04)}
+.ch.st2{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--tx);border:1px solid var(--c)}
+.ch.bar{height:6px;padding:0;margin-top:3px;opacity:.7}
+.mask{position:fixed;inset:0;background:rgba(10,10,30,.45);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.mask.show{display:flex;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}}
+.modal{width:min(500px,100%);max-height:90vh;overflow:auto;padding:26px;background:var(--bg1);color:var(--tx);animation:rise .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.9)}}
+.modal .bar{height:8px;border-radius:9px;margin-bottom:16px;animation:grow .7s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.modal h2{font-size:1.15rem;line-height:1.4;margin-bottom:12px}
+.info{display:grid;grid-template-columns:100px 1fr;gap:9px 8px;font-size:.9rem}
+.info dt{color:var(--mut)}.info dd{margin:0;font-weight:500}
+.info dd.p{font-weight:300;white-space:pre-line}
+.btn{margin-top:18px;width:100%;padding:10px;border:0;border-radius:12px;background:var(--ac);color:#fff;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.login{max-width:400px;margin:12vh auto 0;padding:30px;text-align:center;animation:rise .7s cubic-bezier(.2,.9,.3,1.3)}
+.login input{width:100%;margin-top:14px;padding:12px;border-radius:14px;border:1px solid var(--bd);background:var(--card);text-align:center;font-size:1.1rem;letter-spacing:2px;outline:0}
+.login input:focus{border-color:var(--ac)}
+.err{color:#ef4444;font-size:.82rem;min-height:1.2em;margin-top:8px}
+.note{text-align:center;color:var(--mut);font-size:.75rem;margin-top:16px}
+[hidden]{display:none!important}
+.dev{margin-left:auto;font-size:.7rem;padding:4px 10px;opacity:.85}
+.ld{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:rgba(8,6,24,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ld.show{display:grid;animation:fadeIn .3s}
+.ldt{padding:28px 36px;text-align:center;min-width:290px;max-width:90vw}
+.ldt p{min-height:1.7em;font-weight:500;animation:fadeIn .5s}
+.portal{position:relative;width:200px;height:200px;margin:0 auto 20px}
+.portal i{position:absolute;inset:0;border-radius:50%;border:2px dashed var(--ac);animation:spin 9s linear infinite}
+.portal i:nth-child(2){inset:24px;border:3px solid transparent;border-top-color:var(--ac2);border-bottom-color:var(--ac);animation-duration:3s;animation-direction:reverse}
+.portal i:nth-child(3){inset:50px;border:2px dotted var(--ac2);animation-duration:6s}
+.portal b{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;color:var(--ac);text-shadow:0 0 24px var(--ac);animation:beat 1.8s ease-in-out infinite}
+.portal u{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4px;border-radius:50%;background:var(--ac2);box-shadow:0 0 12px 3px var(--ac2);animation:orb 3.2s linear infinite}
+.portal u+u{animation-duration:4.6s;animation-direction:reverse;background:var(--ac);box-shadow:0 0 12px 3px var(--ac)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{50%{transform:scale(1.18);opacity:.8}}
+@keyframes orb{from{transform:rotate(0) translateX(96px)}to{transform:rotate(360deg) translateX(96px)}}
+.adm{position:fixed;inset:0;z-index:60;overflow:auto;padding:16px;background:rgba(10,6,20,.55);backdrop-filter:blur(6px);display:none}
+.adm.show{display:block;animation:fadeIn .25s}
+.adm .box{max-width:760px;margin:2vh auto;padding:24px;border:2px solid #ef4444;background:var(--bg1);color:var(--tx);animation:rise .45s cubic-bezier(.2,.9,.3,1.3)}
+.dz{color:#ef4444;font-weight:600;font-size:1.25rem}
+.sec{margin-top:16px;padding:14px;border:1px dashed var(--bd);border-radius:16px}
+.sec h3{font-size:.95rem;font-weight:600;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{padding:10px 12px;border-radius:14px;border:2px solid var(--bd);cursor:pointer;font-size:.85rem;background:var(--card);transition:.25s}
+.opt:hover{transform:translateY(-2px)}
+.opt.on{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.opt small{display:block;color:var(--mut);font-size:.72rem;margin-top:3px}
+.fld{display:grid;gap:4px;margin-top:10px;font-size:.8rem;color:var(--mut)}
+.fld input,.fld select,.fld textarea{padding:8px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);outline:0}
+.fld select option{color:#1e293b}
+.fld textarea{min-height:90px;resize:vertical}
+.pick{max-height:150px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;font-size:.78rem;padding:8px;border:1px solid var(--bd);border-radius:12px;margin-top:8px}
+.btn.danger{background:#ef4444}.btn.gray{background:var(--mut)}.btn:disabled{opacity:.5}
+.amsg{font-size:.82rem;margin-top:8px;min-height:1.2em}
+@media(max-width:640px){.r{grid-template-columns:30px 1fr}.cd{grid-column:2;grid-row:auto;justify-self:start}.dts{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+<header class="title"><span>ตารางงาน</span> วิศวกรรมนวัตกรรมเพื่อการเกษตรและอุตสาหกรรม</header>
+
+<section id="login" class="glass login" hidden>
+  <h2 style="font-weight:500">เข้าสู่ระบบ</h2>
+  <p style="color:var(--mut);font-size:.85rem;margin-top:6px">กรอกรหัสนิสิตเพื่อดูงานที่ต้องส่ง</p>
+  <input id="sid" inputmode="numeric" maxlength="10" placeholder="รหัสนิสิต 10 หลัก" aria-label="รหัสนิสิต">
+  <div class="err" id="err" role="alert"></div>
+  <button class="btn" id="go">เข้าสู่ระบบนิสิต</button>
+  <p class="note" id="dn"></p>
+</section>
+
+<main id="app" hidden>
+  <div class="glass top">
+    <div class="clock" id="clock">00:00<span class="s">:00</span></div>
+    <div class="now"><span class="dot"></span><span id="today">—</span><small id="sv">กำลังเตรียมข้อมูล…</small></div>
+    <button class="pill dev" id="dev" hidden>สำหรับผู้พัฒนาระบบ</button><button class="pill" id="out">ออกจากระบบ</button>
+  </div>
+  <div class="row2"><span class="lbl">ธีม</span>
+    <button class="pill" data-th="glass">กระจกใส</button><button class="pill" data-th="night">ราตรี</button><button class="pill" data-th="cream">ครีมอุ่น</button><button class="pill" data-th="petal">กลีบดอกไม้</button>
+  </div>
+  <div class="stats" id="stats"></div>
+
+  <div class="tool">
+    <div class="row2" style="margin:0"><span class="lbl">มุมมอง</span>
+      <button class="pill" data-v="list">ตาราง</button><button class="pill" data-v="cal">ปฏิทิน</button></div>
+    <div class="row2" style="margin:0">
+      <input type="search" id="q" placeholder="ค้นหางาน / วิชา" aria-label="ค้นหา">
+      <select id="sub" aria-label="กรองตามวิชา"></select>
+      <select id="ty" aria-label="กรองตามประเภท"><option value="">ทุกประเภท</option><option value="work">งาน</option><option value="ann">ประกาศ</option><option value="appt">นัดหมาย</option></select>
+    </div>
+  </div>
+  <div class="row2" id="sortbar"><span class="lbl">เรียงตาม</span>
+    <button class="pill" data-s="smart">แนะนำลำดับการทำ</button><button class="pill" data-s="up">อัปเดตล่าสุด</button><button class="pill" data-s="due">ส่งก่อน-หลัง</button><button class="pill" data-s="sub">วิชา</button>
+    <label class="pill" style="margin-left:auto"><input type="checkbox" id="hd"> ซ่อนที่ทำแล้ว</label>
+  </div>
+
+  <div id="list" class="list"></div>
+  <div id="calw" hidden>
+    <div class="calbar"><button class="pill" id="pv" aria-label="เดือนก่อน">‹ ก่อนหน้า</button><h2 id="cm"></h2><button class="pill" id="nx" aria-label="เดือนถัดไป">ถัดไป ›</button></div>
+    <div class="glass scroll"><div class="cal" id="cal"></div></div>
+  </div>
+  <p class="note">แถบทึบ = วันกำหนดส่ง · แถบจาง = วันเริ่มส่ง · เส้นบาง = ช่วงที่ส่งได้</p>
+</main>
+</div>
+
+<div class="ld" id="ld" role="status" aria-live="polite"><div class="glass ldt"><div class="portal"><i></i><i></i><i></i><u></u><u></u><b>✦</b></div><p id="ldm">…</p></div></div>
+
+<div class="adm" id="adm"><div class="glass box">
+ <div id="alog">
+  <div class="dz">สำหรับผู้พัฒนาระบบ</div>
+  <div class="fld">รหัสนิสิตผู้ดูแล<input id="aid" inputmode="numeric" maxlength="10" autocomplete="off"></div>
+  <div class="fld">รหัสผ่าน<input id="apw" type="password" autocomplete="off"></div>
+  <div class="err" id="aerr" role="alert"></div>
+  <button class="btn" id="ago">เข้าสู่ Dangerous Zone</button>
+  <button class="btn gray" data-x="1">ยกเลิก</button>
+ </div>
+ <div id="apan" hidden>
+  <div class="dz">⚠️ Dangerous Zone</div>
+  <p style="color:var(--mut);font-size:.82rem;margin-top:4px">การตั้งค่าในหน้านี้มีผลกับนิสิตทุกคน อีเมลที่ส่งแล้วเรียกคืนไม่ได้</p>
+  <div class="sec"><h3>โหมดการแจ้งเตือนทางอีเมล</h3>
+   <div class="opts" id="modes">
+    <div class="opt" data-m="off" tabindex="0">ปิด<small>ไม่ส่งอีเมลใดๆ</small></div>
+    <div class="opt" data-m="auto" tabindex="0">อัตโนมัติ<small>แจ้งงานใหม่ และเตือนใกล้ส่ง แยกรายคน เฉพาะคนที่ยังไม่ทำ</small></div>
+    <div class="opt" data-m="manual" tabindex="0">กำหนดเอง<small>ผู้ดูแลเลือกวิชา ผู้รับ และข้อความเอง</small></div>
+   </div>
+   <div id="autoo">
+    <div class="row2"><label class="pill"><input type="checkbox" id="an"> แจ้งเมื่อมีงานใหม่</label><label class="pill"><input type="checkbox" id="ad"> เตือนใกล้กำหนดส่ง</label></div>
+    <div class="fld">เตือนก่อนกำหนด (ชั่วโมง คั่นด้วยจุลภาค เช่น 24,3)<input id="ah"></div>
+   </div>
+   <button class="btn" id="asv">บันทึกโหมด</button><div class="amsg" id="amsg"></div>
+  </div>
+  <div class="sec" id="man" hidden><h3>ส่งแจ้งเตือนเอง</h3>
+   <div class="opts" id="kinds"><div class="opt" data-k="new" tabindex="0">มีงานใหม่</div><div class="opt" data-k="due" tabindex="0">ใกล้กำหนดส่ง</div><div class="opt" data-k="custom" tabindex="0">ข้อความกำหนดเอง</div></div>
+   <div class="fld">วิชา<select id="mcs"></select></div>
+   <div class="fld" id="hrw">ใกล้กำหนดภายใน (ชั่วโมง)<input id="mh" value="48" inputmode="numeric"></div>
+   <div class="fld">ส่งถึง<select id="mt"><option value="all">ทุกคน</option><option value="undone">เฉพาะคนที่ยังไม่ทำ (แยกรายคน)</option><option value="pick">เลือกรายคน</option></select></div>
+   <div class="pick" id="mp" hidden></div>
+   <div id="cw"><div class="fld">หัวข้ออีเมล<input id="ms"></div><div class="fld">ข้อความ ({name} = ชื่อนิสิต)<textarea id="mb"></textarea></div></div>
+   <button class="btn danger" id="msend">ส่งอีเมล</button><div class="amsg" id="smsg2"></div>
+  </div>
+  <div class="sec"><h3>ระบบ</h3><button class="pill" id="sync">ซิงก์จาก Classroom ตอนนี้</button><div class="amsg" id="ysg"></div></div>
+  <button class="btn gray" data-x="1">ปิด</button>
+ </div>
+</div></div>
+
+<div class="mask" id="mask"><div class="glass modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=36e5,D=864e5,now=Date.now();
+const at=(d,h,m=0)=>{const x=new Date();x.setDate(x.getDate()+d);x.setHours(h,m,0,0);return x.getTime()};
+const ago=h=>now-h*H;
+const DEMO_SUB={m:['Engineering Mathematics','#6366f1'],a:['เครื่องจักรกลเกษตร','#10b981'],f:['Food Process Engineering','#f59e0b'],p:['การเขียนโปรแกรมเพื่องานวิศวกรรม','#ec4899'],e:['Technical English','#0ea5e9']};
+const TY={work:'งาน',ann:'ประกาศ',appt:'นัดหมาย'};
+const DEMO_T=[
+{id:1,t:'Assignment 3: Laplace Transform Problems',s:'m',ty:'work',up:ago(3),st:at(-6,8),due:at(1,23,59),d:'Solve problems 1–10 from the worksheet. Show full steps.\nส่งเป็นไฟล์ PDF เท่านั้น'},
+{id:2,t:'รายงานการทดสอบแทรกเตอร์ขนาดเล็ก',s:'a',ty:'work',up:ago(20),st:at(-10,8),due:at(0,18,0),d:'รายงานผลการทดสอบภาคสนาม ความยาว 5–8 หน้า\nแนบรูปประกอบอย่างน้อย 6 รูป'},
+{id:3,t:'Quiz 2: Heat Transfer in Food Processing',s:'f',ty:'work',up:ago(60),st:at(0,9),due:at(3,12,0),d:'Online quiz, 30 minutes, one attempt only.'},
+{id:4,t:'Lab 5: Arduino Sensor Reading',s:'p',ty:'work',up:ago(100),st:at(-3,8),due:at(5,23,59),d:'เขียนโปรแกรมอ่านค่าเซนเซอร์ความชื้นดิน และส่งโค้ดพร้อมคลิปสาธิต ≤ 1 นาที'},
+{id:5,t:'Presentation Outline: Smart Farming Case Study',s:'e',ty:'work',up:ago(30),st:at(-2,8),due:at(8,16,30),d:'Submit a one-page outline (max 300 words) before the presentation.'},
+{id:6,t:'Project Proposal: Drone for Crop Monitoring',s:'a',ty:'work',up:ago(240),st:at(-20,8),due:at(-2,23,59),d:'ส่งข้อเสนอโครงงานกลุ่ม ต้นฉบับ 1 ไฟล์ต่อกลุ่ม'},
+{id:7,t:'เลื่อนเวลาเรียนชดเชย วิชาคณิตศาสตร์วิศวกรรม',s:'m',ty:'appt',up:ago(5),st:null,due:at(2,13,0),d:'เรียนชดเชยที่ห้อง 3-204 เวลา 13:00–16:00 น.\nอาจารย์แจ้งให้นิสิตทุกคนเข้าเรียน'},
+{id:8,t:'Midterm Exam Schedule Announcement',s:'f',ty:'ann',up:ago(8),st:null,due:null,d:'The midterm will cover chapters 1–5. Bring a calculator and student ID.'},
+{id:9,t:'นัดสอบกลางภาค การเขียนโปรแกรมเพื่องานวิศวกรรม',s:'p',ty:'appt',up:ago(150),st:null,due:at(12,9,0),d:'สอบภาคปฏิบัติ ณ ห้องปฏิบัติการคอมพิวเตอร์ อาคาร 5'},
+{id:10,t:'Reading Material: Agricultural Innovation Trends',s:'e',ty:'ann',up:ago(300),st:null,due:null,d:'Please read the attached article before the next class.'},
+{id:11,t:'Homework 4: Fourier Series',s:'m',ty:'work',up:ago(400),st:at(-14,8),due:at(-9,23,59),d:'ส่งแล้วตามกำหนด (ตัวอย่างงานที่ผ่านมา)'}
+];
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let SUB={},T=[],done=[],SID='',TOK='',CAN=false,AT='',pending=0,poll=0,ldT=0;
+const API_URL='https://script.google.com/macros/s/AKfycbyPF09jzn1hAp2ngF-z5aez5usohPtXS7badIlzxCoomWcXECj8rk5F54Dtas8cFBp6Lg/exec'; // ← วาง Web App URL จาก Apps Script ตรงนี้ (ว่างไว้ = โหมดสาธิต)
+const ADMIN_DEMO='6920504529',PAL=['#6366f1','#10b981','#f59e0b','#ec4899','#0ea5e9','#8b5cf6','#ef4444','#14b8a6'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(a,d={}){
+  if(!API_URL)return demo(a,d);
+  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:a,...d})});return await r.json()}
+  catch(e){return{ok:false,error:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'}}
+}
+const call=(a,o={})=>api(a,{sid:SID,token:TOK,atoken:AT,...o});
+async function demo(a,d){
+  await sleep(a==='login'||a==='load'?900:250);
+  const k='dd_'+d.sid;
+  if(a==='login')return{ok:true,token:'demo',name:'นิสิตตัวอย่าง',canAdmin:d.sid===ADMIN_DEMO};
+  if(a==='load')return{ok:true,tasks:DEMO_T,courses:Object.fromEntries(Object.entries(DEMO_SUB).map(([i,v])=>[i,v[0]])),done:JSON.parse(LS(k)||'[]')};
+  if(a==='toggle'){const s=new Set(JSON.parse(LS(k)||'[]'));d.done?s.add(d.id):s.delete(d.id);LS(k,JSON.stringify([...s]));return{ok:true,done:[...s]}}
+  if(a==='adminLogin')return{ok:true,atoken:'demo',settings:{mode:'auto',autoNew:'true',autoDue:'true',dueHours:'24,3'}};
+  if(a==='roster')return{ok:true,roster:[1,2,3,4,5,6].map(i=>({sid:'690000000'+i,name:'นิสิตตัวอย่าง '+i}))};
+  return{ok:true,sent:0,count:T.length,msg:'โหมดสาธิต: ไม่ได้ส่ง/ซิงก์จริง'};
+}
+function setCourses(c){SUB={};Object.entries(c).forEach(([id,n],i)=>SUB[id]=[n,PAL[i%PAL.length]])}
+function fillSub(){$('#sub').innerHTML='<option value="">ทุกวิชา</option>'+Object.entries(SUB).map(([k,v])=>`<option value="${esc(k)}">${esc(v[0])}</option>`).join('');$('#sub').value=S.sub}
+const MSG=['เปิดประตูมิติสู่ห้องเรียน…','ร่ายคาถาเรียกรายการงาน…','ปลุกสมุดบันทึกของนิสิตให้ตื่น…','ตรวจตราประทับกำหนดส่ง…','จัดม้วนคัมภีร์ตามลำดับความเร่งด่วน…'];
+function loading(on,m){
+  clearInterval(ldT);$('#ld').classList.toggle('show',on);if(!on)return;
+  let i=0;const p=()=>{$('#ldm').textContent=m||MSG[i++%MSG.length]};p();ldT=setInterval(p,1600);
+}
+const sv=t=>{$('#sv').textContent=t};
+async function loadData(){
+  const r=await call('load');
+  if(!r.ok){if(r.relogin)logout();else sv('โหลดไม่สำเร็จ: '+r.error);return r}
+  setCourses(r.courses);T=r.tasks;done=r.done;fillSub();render();
+  sv('ซิงก์ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour12:false}));return r;
+}
+async function saveDone(id,v){
+  pending++;sv('กำลังบันทึก…');
+  const r=await call('toggle',{id,done:v});pending--;
+  if(r.ok){if(!pending){done=r.done;render()}sv('บันทึกแล้ว ✓')}else{sv('บันทึกไม่สำเร็จ: '+r.error);if(r.relogin)logout();else loadData()}
+}
+const S={v:'list',s:'smart',q:'',sub:'',ty:'',hd:false,off:0};
+const fd=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+const fdl=t=>new Date(t).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const ft=t=>new Date(t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',hour12:false})+' น.';
+function status(x){
+  if(x.ty==='ann')return['s-none','ประกาศ'];
+  if(done.includes(x.id)&&x.ty==='work')return['s-ok','ทำแล้ว ✓'];
+  const l=x.due-Date.now();
+  if(l<0)return['s-over',x.ty==='appt'?'ผ่านแล้ว':'เลยกำหนด'];
+  const d=Math.floor(l/D),h=Math.floor(l%D/H),m=Math.floor(l%H/6e4);
+  const txt=d?`เหลือ ${d} วัน ${h} ชม.`:h?`เหลือ ${h} ชม. ${m} น.`:`เหลือ ${m} นาที`;
+  return[l<D?'s-urg':l<3*D?'s-soon':'s-ok',txt];
+}
+function key(x){
+  if(x.ty==='work'&&done.includes(x.id))return 4e15;
+  if(x.due==null)return 3e15;
+  return x.due<Date.now()?2e15+(Date.now()-x.due):x.due;
+}
+function items(){
+  let a=T.filter(x=>(!S.sub||x.s===S.sub)&&(!S.ty||x.ty===S.ty)&&(!S.hd||!done.includes(x.id))&&(!S.q||(x.t+SUB[x.s][0]).toLowerCase().includes(S.q.toLowerCase())));
+  const f={smart:(p,q)=>key(p)-key(q),up:(p,q)=>q.up-p.up,due:(p,q)=>(p.due??9e15)-(q.due??9e15),sub:(p,q)=>SUB[p.s][0].localeCompare(SUB[q.s][0])||key(p)-key(q)};
+  return a.sort(f[S.s]);
+}
+function stats(){
+  const w=T.filter(x=>x.ty==='work'),dn=x=>done.includes(x.id);
+  const c=[['งานใหม่ (48 ชม.)',T.filter(x=>Date.now()-x.up<48*H).length],['ด่วน (< 24 ชม.)',w.filter(x=>!dn(x)&&x.due>Date.now()&&x.due-Date.now()<D).length],['เลยกำหนด',w.filter(x=>!dn(x)&&x.due<Date.now()).length],['ทำแล้ว',w.filter(dn).length+'/'+w.length]];
+  $('#stats').innerHTML=c.map((x,i)=>`<div class="glass st" style="animation-delay:${i*.08}s"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
+}
+function row(x,i){
+  const [cl,tx]=status(x),c=SUB[x.s][1],isNew=Date.now()-x.up<48*H;
+  const w=x.ty==='work';
+  return `<div class="glass r${done.includes(x.id)&&w?' done':''}" style="--c:${c};animation-delay:${Math.min(i,10)*.04}s" data-id="${x.id}" tabindex="0">
+  <label class="ck" ${w?'':'style="visibility:hidden"'}><input type="checkbox" ${done.includes(x.id)?'checked':''} aria-label="ทำแล้ว"><i>✓</i></label>
+  <div class="m"><b>${esc(x.t)}</b><small>${esc(SUB[x.s][0])}<span class="tag">${TY[x.ty]}</span>${isNew?'<span class="tag new">ใหม่</span>':''}</small></div>
+  <div class="dts">${w?`<div class="dt"><small>เริ่มส่งได้</small>${fd(x.st)}</div>`:''}${x.due?`<div class="dt"><small>${w?'ส่งภายใน':'วัน-เวลา'}</small>${fd(x.due)} · ${ft(x.due)}</div>`:'<div class="dt"><small>อัปเดต</small>'+fd(x.up)+'</div>'}</div>
+  <div class="cd ${cl}">${tx}</div></div>`;
+}
+function render(){
+  stats();
+  $$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));
+  $$('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===S.s));
+  $('#sortbar').hidden=S.v!=='list';
+  $('#list').hidden=S.v!=='list';$('#calw').hidden=S.v!=='cal';
+  const a=items();
+  if(S.v==='list')$('#list').innerHTML=a.length?a.map(row).join(''):'<div class="glass empty">ไม่พบรายการ ลองล้างตัวกรองด้านบน</div>';
+  else cal(a);
+}
+function cal(a){
+  const b=new Date();b.setDate(1);b.setMonth(b.getMonth()+S.off);
+  $('#cm').textContent=b.toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+  const y=b.getFullYear(),m=b.getMonth(),n=new Date(y,m+1,0).getDate(),o=b.getDay(),td=new Date().setHours(0,0,0,0);
+  let h=['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(o);
+  for(let d=1;d<=n;d++){
+    const s=new Date(y,m,d).getTime(),e=s+D;let c='';
+    a.filter(x=>x.ty!=='ann').forEach(x=>{
+      const col=`style="--c:${SUB[x.s][1]}"`,dd=x.due>=s&&x.due<e;
+      if(x.ty==='appt'){if(dd)c+=`<button class="ch" ${col} data-id="${x.id}">📌 ${ft(x.due).slice(0,5)} ${esc(x.t)}</button>`;return}
+      if(dd)c+=`<button class="ch" ${col} data-id="${x.id}">ส่ง ${ft(x.due).slice(0,5)} ${esc(x.t)}</button>`;
+      else if(x.st>=s&&x.st<e)c+=`<button class="ch st2" ${col} data-id="${x.id}">เริ่ม ${esc(x.t)}</button>`;
+      else if(x.st<s&&x.due>=e)c+=`<button class="ch bar" ${col} data-id="${x.id}" aria-label="${esc(x.t)}"></button>`;
+    });
+    h+=`<div class="cell${s===td?' today':''}"><span>${d}</span>${c}</div>`;
+  }
+  $('#cal').innerHTML=h;
+}
+function openM(id){
+  const x=T.find(t=>t.id==id),[cl,tx]=status(x),w=x.ty==='work';
+  $('#modal').innerHTML=`<div class="bar" style="background:${SUB[x.s][1]}"></div><h2>${esc(x.t)}</h2><dl class="info">
+  <dt>ประเภท</dt><dd>${TY[x.ty]}</dd><dt>วิชา</dt><dd>${esc(SUB[x.s][0])}</dd><dt>อัปเดตเมื่อ</dt><dd>${fd(x.up)} · ${ft(x.up)}</dd>
+  ${w?`<dt>เริ่มส่งได้</dt><dd>${fdl(x.st)}</dd>`:''}${x.due?`<dt>${w?'กำหนดส่ง':'วัน-เวลา'}</dt><dd>${fdl(x.due)}<br>${ft(x.due)}</dd>`:''}
+  <dt>สถานะ</dt><dd>${tx}</dd><dt>รายละเอียด</dt><dd class="p">${esc(x.d)}</dd></dl>
+  ${x.link?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">เปิดใน Classroom</a>`:''}<button class="btn" id="mc">ปิด</button>`;
+  $('#mask').classList.add('show');$('#mc').focus();$('#mc').onclick=()=>$('#mask').classList.remove('show');
+}
+function tick(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  $('#clock').innerHTML=`${p(d.getHours())}:${p(d.getMinutes())}<span class="s">:${p(d.getSeconds())}</span>`;
+  $('#today').textContent=d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function theme(t){document.documentElement.dataset.theme=t;LS('theme',t);$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===t))}
+async function enter(){
+  $('#login').hidden=true;$('#app').hidden=false;$('#dev').hidden=!CAN;
+  loading(true);const t0=Date.now();
+  await loadData();await sleep(Math.max(0,1400-(Date.now()-t0)));loading(false);
+  clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!pending&&SID)loadData()},20000);
+}
+function logout(){
+  clearInterval(poll);SID=TOK=AT='';CAN=false;['sid','tok','can'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  $('#app').hidden=true;$('#login').hidden=false;adm(false);loading(false);
+}
+function show(){
+  $('#dn').textContent=API_URL?'':'โหมดสาธิต: รับรหัส 10 หลักใดก็ได้ (ข้อมูลไม่ถูกส่งไปไหน)';
+  const s=LS('sid'),t=LS('tok');
+  if(s&&t){SID=s;TOK=t;CAN=!!LS('can');enter()}else logout();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SID&&!pending)loadData()});
+/* ----- ผู้ดูแลระบบ ----- */
+let cfg={mode:'off'},kind='new',arm=0;
+const adm=on=>$('#adm').classList.toggle('show',on);
+function paint(){
+  $$('#modes .opt').forEach(o=>o.classList.toggle('on',o.dataset.m===cfg.mode));
+  $$('#kinds .opt').forEach(o=>o.classList.toggle('on',o.dataset.k===kind));
+  $('#autoo').hidden=cfg.mode!=='auto';$('#man').hidden=cfg.mode!=='manual';
+  $('#hrw').hidden=kind!=='due';$('#cw').hidden=kind!=='custom';$('#mp').hidden=$('#mt').value!=='pick';
+}
+async function panel(){
+  $('#alog').hidden=true;$('#apan').hidden=false;
+  $('#an').checked=cfg.autoNew==='true';$('#ad').checked=cfg.autoDue==='true';$('#ah').value=cfg.dueHours||'24,3';
+  $('#mcs').innerHTML='<option value="">ทุกวิชา</option>'+Object.entries(SUB).map(([k,v])=>`<option value="${esc(k)}">${esc(v[0])}</option>`).join('');
+  paint();
+  const r=await call('roster');
+  $('#mp').innerHTML=(r.roster||[]).map(x=>`<label><input type="checkbox" value="${esc(x.sid)}"> ${esc(x.name)}</label>`).join('');
+}
+$('#dev').onclick=()=>{adm(true);$('#aid').value=SID;$('#alog').hidden=!!AT;$('#apan').hidden=!AT;if(AT)panel()};
+$('#ago').onclick=async()=>{
+  loading(true,'ตรวจสอบตราผนึกผู้ดูแล…');
+  const r=await call('adminLogin',{aid:$('#aid').value.trim(),password:$('#apw').value});
+  loading(false);$('#apw').value='';
+  if(!r.ok){$('#aerr').textContent=r.error||'เข้าสู่ระบบไม่สำเร็จ';if(r.relogin)logout();return}
+  $('#aerr').textContent='';AT=r.atoken;cfg=r.settings;panel();
+};
+$('#adm').addEventListener('click',e=>{
+  if(e.target.closest('[data-x]')||e.target.id==='adm')return adm(false);
+  const o=e.target.closest('.opt');if(!o)return;
+  if(o.dataset.m)cfg.mode=o.dataset.m;if(o.dataset.k)kind=o.dataset.k;paint();
+});
+$('#mt').onchange=paint;
+$('#asv').onclick=async()=>{
+  cfg={mode:cfg.mode,autoNew:String($('#an').checked),autoDue:String($('#ad').checked),dueHours:$('#ah').value.trim()||'24'};
+  const r=await call('saveSettings',{settings:cfg});$('#amsg').textContent=r.ok?'บันทึกโหมดแล้ว ✓':r.error;
+};
+$('#msend').onclick=async e=>{
+  const b=e.currentTarget;
+  if(!arm){arm=setTimeout(()=>{arm=0;b.textContent='ส่งอีเมล'},4000);b.textContent='กดอีกครั้งเพื่อยืนยันการส่ง';return}
+  clearTimeout(arm);arm=0;b.disabled=true;b.textContent='กำลังส่ง…';
+  const r=await call('sendManual',{kind,course:$('#mcs').value,hours:+$('#mh').value||48,to:$('#mt').value,ids:$$('#mp input:checked').map(i=>i.value),subject:$('#ms').value,body:$('#mb').value});
+  b.disabled=false;b.textContent='ส่งอีเมล';$('#smsg2').textContent=r.ok?`ส่งแล้ว ${r.sent} ฉบับ${r.msg?' · '+r.msg:''}`:r.error;
+};
+$('#sync').onclick=async()=>{
+  loading(true,'เรียกข้อมูลจากหอสมุด Classroom…');const r=await call('syncNow');await loadData();loading(false);
+  $('#ysg').textContent=r.ok?`ซิงก์แล้ว ${r.count} รายการ${r.msg?' · '+r.msg:''}`:r.error;
+};
+// events
+$('#go').onclick=async()=>{
+  const v=$('#sid').value.trim();
+  if(!/^\d{10}$/.test(v)){$('#err').textContent='รหัสนิสิตต้องเป็นตัวเลข 10 หลัก';return}
+  $('#err').textContent='';loading(true,'เปิดประตูมิติสู่ห้องเรียน…');
+  const r=await api('login',{sid:v});
+  if(!r.ok){loading(false);$('#err').textContent=r.error;return}
+  SID=v;TOK=r.token;CAN=!!r.canAdmin;LS('sid',v);LS('tok',TOK);LS('can',CAN?'1':'');
+  enter();
+};
+$('#sid').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#out').onclick=()=>{$('#sid').value='';logout()};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-th],[data-v],[data-s],.ch,.r,#mask');
+  if(!t)return;
+  if(t.dataset.th)return theme(t.dataset.th);
+  if(t.dataset.v){S.v=t.dataset.v;return render()}
+  if(t.dataset.s){S.s=t.dataset.s;return render()}
+  if(t.id==='mask'){if(e.target.id==='mask')t.classList.remove('show');return}
+  if(e.target.closest('.ck')){
+    const id=T.find(x=>x.id==t.dataset.id).id,i=done.indexOf(id);i<0?done.push(id):done.splice(i,1);saveDone(id,i<0);return render()}
+  if(t.dataset.id)openM(t.dataset.id);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('#mask').classList.remove('show');
+  if(e.key==='Enter'&&e.target.classList.contains('r'))openM(e.target.dataset.id);
+});
+$('#q').oninput=e=>{S.q=e.target.value;render()};
+$('#sub').onchange=e=>{S.sub=e.target.value;render()};
+$('#ty').onchange=e=>{S.ty=e.target.value;render()};
+$('#hd').onchange=e=>{S.hd=e.target.checked;render()};
+$('#pv').onclick=()=>{S.off--;render()};$('#nx').onclick=()=>{S.off++;render()};
+theme(LS('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'glass'));
+tick();setInterval(tick,1000);show();
+</script>
+</body>
+</html>
