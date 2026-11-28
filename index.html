@@ -19,7 +19,7 @@ button,input,select{font:inherit;color:inherit}
 .b2{width:400px;height:400px;background:var(--blob2);bottom:-120px;right:-100px;animation-delay:-6s}
 .b3{width:260px;height:260px;background:var(--ac);top:40%;left:45%;opacity:.25;animation-duration:19s}
 @keyframes float{50%{transform:translate(40px,30px) scale(1.12)}}
-.wrap{position:relative;z-index:1;max-width:1150px;margin:0 auto}
+.wrap{position:relative;max-width:1150px;margin:0 auto}
 .glass{background:var(--card);border:1px solid var(--bd);border-radius:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh);transition:background .6s,border-color .6s}
 .title{text-align:center;font-size:clamp(1.05rem,3vw,1.7rem);font-weight:500;margin:4px 0 16px;line-height:1.5;animation:titleIn 1s cubic-bezier(.22,1,.36,1) both}
 .title span{font-weight:600;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s ease-in-out infinite}
@@ -125,6 +125,11 @@ button,input,select{font:inherit;color:inherit}
  .bnav button{flex:1;border:0;background:transparent;border-radius:18px;padding:6px 0;font-size:.68rem;display:grid;gap:1px;justify-items:center;color:var(--mut)}
  .bnav button b{font-size:1.15rem;font-weight:400}.bnav button.on{background:var(--ac);color:#fff}
  .adm .box{padding:16px}
+ #mask{z-index:80}
+ #mask.full{padding:0;align-items:stretch}
+ #mask.full .modal{width:100%;max-height:none;height:100%;border-radius:0;overflow:auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
+ #mask.full h2{display:none}
+ #mask.full .shh{position:sticky;top:0;z-index:2;background:var(--bg1);padding:4px 0 12px;font-size:1.1rem}
  .elp{position:static;margin-top:8px;width:100%}
  .eltw{width:100%}
 }
@@ -377,7 +382,8 @@ $('#elb').onclick=()=>{$('#elp').hidden=!$('#elp').hidden};
 function myForm(x){
   const e=!!x,loc=t=>new Date(t-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
   const opts=Object.entries(SUB).map(([k,v])=>`<option value="${esc(k)}"${e&&x.s===k?' selected':''}>${esc(v[0])}</option>`).join('');
-  $('#modal').innerHTML=`<h2>${e?'แก้ไขงานของฉัน':'เพิ่มงานของฉัน'}</h2>
+  $('#modal').className='glass modal';$('#mask').classList.add('full');
+  $('#modal').innerHTML=`<div class="shh"><span>${e?'แก้ไขงานของฉัน':'เพิ่มงานของฉัน'}</span><button class="pill" id="fx2">ปิด</button></div><h2>${e?'แก้ไขงานของฉัน':'เพิ่มงานของฉัน'}</h2>
   <div class="fld">วิชา<select id="fc">${opts}<option value=""${e&&!SUB[x.s]?' selected':''}>วิชาอื่น (พิมพ์ชื่อเอง)</option></select></div>
   <div class="fld" id="fnw" hidden>ชื่อวิชา<input id="fn" maxlength="80"></div>
   <div class="fld">หัวข้องาน<input id="ft" maxlength="150" value="${e?esc(x.t):''}"></div>
@@ -387,7 +393,7 @@ function myForm(x){
   <div class="err" id="fm" role="alert"></div>
   <button class="btn" id="fsv">บันทึก</button><button class="btn gray" id="fx">ยกเลิก</button>`;
   const nw=()=>$('#fnw').hidden=$('#fc').value!=='';nw();$('#fc').onchange=nw;
-  $('#fx').onclick=()=>$('#mask').classList.remove('show');
+  $('#fx').onclick=$('#fx2').onclick=()=>$('#mask').classList.remove('show');
   $('#fsv').onclick=async()=>{
     const sel=$('#fc').value,cn=sel?SUB[sel][0]:$('#fn').value.trim(),t=$('#ft').value.trim(),st=$('#fs').value?new Date($('#fs').value).getTime():'',du=$('#fe').value?new Date($('#fe').value).getTime():'';
     const m=$('#fm');
@@ -496,6 +502,7 @@ function cal(a){
 }
 function openM(id){
   const x=T.find(t=>t.id==id),[cl,tx]=status(x),w=x.ty==='work';ev('open_task',x.t);
+  $('#mask').classList.remove('full');$('#modal').className='glass modal';
   $('#modal').innerHTML=`<div class="bar" style="background:${SUB[x.s][1]}"></div><h2>${esc(x.t)}</h2><dl class="info">
   <dt>ประเภท</dt><dd>${TY[x.ty]}</dd><dt>วิชา</dt><dd>${esc(SUB[x.s][0])}</dd><dt>อัปเดตเมื่อ</dt><dd>${fd(x.up)} · ${ft(x.up)}</dd>
   ${w?`<dt>เริ่มส่งได้</dt><dd>${fdl(x.st)}</dd>`:''}${x.due?`<dt>${w?'กำหนดส่ง':'วัน-เวลา'}</dt><dd>${fdl(x.due)}<br>${ft(x.due)}</dd>`:''}
