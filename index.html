@@ -103,6 +103,12 @@ button,input,select{font:inherit;color:inherit}
 .plr{display:grid;gap:6px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--bd)}
 .plr>*{min-width:0}.plr label{justify-self:center}
 .plr span{font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc{width:20px;height:20px;accent-color:var(--ac);cursor:pointer}
+#vm{display:block;max-height:420px;overflow:auto}
+#vm .plr{width:max-content;min-width:100%}
+#vm .nm{position:sticky;left:0;background:var(--bg1);z-index:1;padding:2px 4px}
+#vm .vh{background:var(--bg1);z-index:3;top:0;align-items:end}
+.plh button{font-size:.62rem;padding:2px 8px;margin-top:3px}
 .plh{background:transparent;border:0;font-size:.62rem;color:var(--mut);text-align:center;position:sticky;top:0}.plh span{white-space:normal;font-size:.62rem}
 .sw{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:640px){
@@ -231,7 +237,7 @@ button,input,select{font:inherit;color:inherit}
       <button class="pill" data-v="list">ตาราง</button><button class="pill" data-v="cal">ปฏิทิน</button><button class="pill" data-act="addmy">＋ เพิ่มงานของฉัน</button></div>
     <div class="row2" id="fb" style="margin:0"><div class="shh">ตัวกรอง<button class="pill" data-x2="1">เสร็จ</button></div>
       <input type="search" id="q" placeholder="ค้นหางาน / วิชา" aria-label="ค้นหา">
-      <select id="sub" aria-label="กรองตามวิชา"></select>
+      
       <select id="ty" aria-label="กรองตามประเภท"><option value="">ทุกประเภท</option><option value="work">งาน</option><option value="ann">ประกาศ</option><option value="appt">นัดหมาย</option></select>
       <div class="eltw" id="eltw" hidden><button class="pill" id="elb">วิชาตัวเลือก ▾</button><div class="elp glass" id="elp" hidden></div></div>
     </div>
@@ -294,10 +300,14 @@ button,input,select{font:inherit;color:inherit}
    <div id="cw"><label class="pill"><input type="checkbox" id="mf"> ส่งถึงคนที่ปิดแจ้งเตือนด้วย</label><div class="fld">หัวข้ออีเมล<input id="ms"></div><div class="fld">ข้อความ ({name} = ชื่อนิสิต)<textarea id="mb"></textarea></div></div>
    <button class="btn danger" id="msend">ส่งอีเมล</button><div class="amsg" id="smsg2"></div>
   </div>
-  <div class="sec"><h3>รายบุคคล: แจ้งเตือนอีเมล และวิชาตัวเลือก <span id="pcnt" style="font-weight:300"></span></h3>
+  <div class="sec"><h3>การแจ้งเตือนอีเมลรายบุคคล <span id="pcnt" style="font-weight:300"></span></h3>
    <div class="fld"><input id="pq" placeholder="ค้นหาชื่อหรือรหัสนิสิต"></div>
    <div class="pick" id="pl" style="max-height:340px;grid-template-columns:1fr"></div>
    <div class="amsg">แก้ไขได้ทันที นิสิตจะไม่ได้รับแจ้งว่าถูกเปลี่ยน และสถานะนี้จะถูกบันทึกในชีต Activity</div>
+  </div>
+  <div class="sec"><h3>การแสดงงานรายวิชา (รายบุคคล)</h3>
+   <div class="amsg" style="margin:0 0 8px">ติ๊ก = แสดงงานของวิชานั้นให้นิสิตคนนั้นเห็น · เอาออก = ซ่อน (ไม่มีการแจ้งนิสิต) · ใช้ปุ่มใต้ชื่อวิชาเพื่อเลือกทั้งห้อง</div>
+   <div class="pick" id="vm"></div>
   </div>
   <div class="sec"><h3>เพิ่มงานเอง</h3>
    <div class="opts" id="atk"><div class="opt" data-t="work" tabindex="0">งาน<small>มีวันสั่งและกำหนดส่ง</small></div><div class="opt" data-t="appt" tabindex="0">นัดหมาย<small>สอบ ชดเชย ประชุม</small></div><div class="opt" data-t="ann" tabindex="0">ประกาศ<small>ไม่มีกำหนดส่ง</small></div></div>
@@ -340,7 +350,7 @@ const DEMO_T=[
 ];
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let SUB={},T=[],done=[],SIG='',NOTIFY=true,EVQ=[],OPT=[],OPTS='',SID='',TOK='',CAN=false,AT='',pending=0,poll=0,ldT=0;
-const API_URL='https://script.google.com/macros/s/AKfycbzjMZR02bmcmrrkl9BodoE-WvgnjTdj4tsv1VrCE_4TjlAdzcx3NjJdlbBT8ePG9afrvQ/exec'; // ← วาง Web App URL จาก Apps Script ตรงนี้ (ว่างไว้ = โหมดสาธิต)
+const API_URL='https://script.google.com/macros/s/AKfycbwNNQ_7nW3n7Btbb5bQ5zUjqhFd2usV7Wa99gzIMoogX9570btyZLzkK0N4PASSqdQnaA/exec'; // ← วาง Web App URL จาก Apps Script ตรงนี้ (ว่างไว้ = โหมดสาธิต)
 const ADMIN_DEMO='6920504529',PAL=['#6366f1','#10b981','#f59e0b','#ec4899','#0ea5e9','#8b5cf6','#ef4444','#14b8a6'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(a,d={}){
@@ -356,13 +366,13 @@ async function demo(a,d){
   if(a==='load')return{ok:true,optional:[{id:'x1',name:'เศรษฐศาสตร์ 01999041 (ตัวอย่าง)',shown:LS('dd_x1')==='1'}],tasks:DEMO_T,courses:Object.fromEntries(Object.entries(DEMO_SUB).map(([i,v])=>[i,v[0]])),done:JSON.parse(LS(k)||'[]')};
   if(a==='toggle'){const s=new Set(JSON.parse(LS(k)||'[]'));d.done?s.add(d.id):s.delete(d.id);LS(k,JSON.stringify([...s]));return{ok:true,done:[...s]}}
   if(a==='setShow'){LS('dd_x1',d.on?'1':'0');return{ok:true}}
-  if(a==='adminPrefs')return{ok:true,optional:[{id:'x1',name:'เศรษฐศาสตร์ 01999041'}],list:[1,2,3].map(i=>({sid:'690000000'+i,name:'นิสิตตัวอย่าง '+i,notify:i!==2,shown:i===1?['x1']:[]}))};
+  if(a==='adminPrefs')return{ok:true,courses:[{id:'m',name:'Engineering Mathematics'},{id:'a',name:'เครื่องจักรกลเกษตร'}],list:[1,2,3].map(i=>({sid:'690000000'+i,name:'นิสิตตัวอย่าง '+i,notify:i!==2,vis:{m:true,a:i!==2}}))};
   if(a==='adminLogin')return{ok:true,atoken:'demo',settings:{mode:'auto',autoNew:'true',autoDue:'true',dueHours:'24,3'}};
   if(a==='roster')return{ok:true,roster:[1,2,3,4,5,6].map(i=>({sid:'690000000'+i,name:'นิสิตตัวอย่าง '+i}))};
   return{ok:true,sent:0,count:T.length,msg:'โหมดสาธิต: ไม่ได้ส่ง/ซิงก์จริง'};
 }
 function setCourses(c){SUB={};Object.entries(c).forEach(([id,n],i)=>SUB[id]=[n,PAL[i%PAL.length]])}
-function fillSub(){$('#sub').innerHTML='<option value="">ทุกวิชา</option>'+Object.entries(SUB).map(([k,v])=>`<option value="${esc(k)}">${esc(v[0])}</option>`).join('');$('#sub').value=S.sub}
+function fillSub(){}
 const MSG=['เปิดประตูมิติสู่ห้องเรียน…','ร่ายคาถาเรียกรายการงาน…','ปลุกสมุดบันทึกของนิสิตให้ตื่น…','ตรวจตราประทับกำหนดส่ง…','จัดม้วนคัมภีร์ตามลำดับความเร่งด่วน…'];
 function loading(on,m){
   clearInterval(ldT);$('#ld').classList.toggle('show',on);if(!on)return;
@@ -381,7 +391,7 @@ function drawEl(){$('#eltw').hidden=!OPT.length;$('#elp').innerHTML=OPT.map(o=>`
 $('#elb').onclick=()=>{$('#elp').hidden=!$('#elp').hidden};
 function myForm(x){
   const e=!!x,loc=t=>new Date(t-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
-  const opts=Object.entries(SUB).map(([k,v])=>`<option value="${esc(k)}"${e&&x.s===k?' selected':''}>${esc(v[0])}</option>`).join('');
+  const opts=Object.entries(SUB).map(([k,v])=>`<option value="${esc(k)}"${e&&String(x.s)===k?' selected':''}>${esc(v[0])}</option>`).join('');
   $('#modal').className='glass modal';$('#mask').classList.add('full');
   $('#modal').innerHTML=`<div class="shh"><span>${e?'แก้ไขงานของฉัน':'เพิ่มงานของฉัน'}</span><button class="pill" id="fx2">ปิด</button></div><h2>${e?'แก้ไขงานของฉัน':'เพิ่มงานของฉัน'}</h2>
   <div class="fld">วิชา<select id="fc">${opts}<option value=""${e&&!SUB[x.s]?' selected':''}>วิชาอื่น (พิมพ์ชื่อเอง)</option></select></div>
@@ -450,7 +460,7 @@ function key(x){
   return x.due<Date.now()?2e15+(Date.now()-x.due):x.due;
 }
 function items(){
-  let a=T.filter(x=>(!S.sub||x.s===S.sub)&&(!S.ty||x.ty===S.ty)&&(!S.hd||!done.includes(x.id))&&(!S.q||(x.t+SUB[x.s][0]).toLowerCase().includes(S.q.toLowerCase())));
+  let a=T.filter(x=>(!S.sub||String(x.s)===S.sub)&&(!S.ty||x.ty===S.ty)&&(!S.hd||!done.includes(x.id))&&(!S.q||(x.t+SUB[x.s][0]).toLowerCase().includes(S.q.toLowerCase())));
   const f={smart:(p,q)=>key(p)-key(q),up:(p,q)=>q.up-p.up,due:(p,q)=>(p.due??9e15)-(q.due??9e15),sub:(p,q)=>SUB[p.s][0].localeCompare(SUB[q.s][0])||key(p)-key(q)};
   return a.sort(f[S.s]);
 }
@@ -487,7 +497,7 @@ function cal(a){
   const f=new Date(y,m,1).getTime(),l=new Date(y,m+1,1).getTime();
   if(SEL===null||SEL<f||SEL>=l)SEL=(td>=f&&td<l)?td:f;
   const ev=a.filter(x=>x.ty!=='ann'&&x.due);
-  $('#clg').innerHTML=Object.entries(SUB).map(([k,v])=>`<button class="pill${S.sub===k?' on':''}" data-sub="${esc(k)}"><i style="background:${v[1]}"></i>${esc(v[0])}</button>`).join('');
+  $('#clg').innerHTML=Object.entries(SUB).map(([k,v])=>`<span class="pill"><i style="background:${v[1]}"></i>${esc(v[0])}</span>`).join('');
   let h=['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(o);
   for(let d=1;d<=n;d++){
     const s=new Date(y,m,d).getTime(),e=s+D;
@@ -595,21 +605,39 @@ $('#msend').onclick=async e=>{
   const r=await call('sendManual',{kind,course:$('#mcs').value,hours:+$('#mh').value||48,to:$('#mt').value,ids:$$('#mp input:checked').map(i=>i.value),subject:$('#ms').value,body:$('#mb').value,force:$('#mf').checked});
   b.disabled=false;b.textContent='ส่งอีเมล';$('#smsg2').textContent=r.ok?`ส่งแล้ว ${r.sent} ฉบับ${r.skipped?' · ข้าม '+r.skipped+' คน (ปิดแจ้งเตือน)':''}${r.msg?' · '+r.msg:''}`:r.error;
 };
-let PL=[],OP=[];
-async function loadPl(){const r=await call('adminPrefs');PL=r.list||[];OP=r.optional||[];drawPl()}
+let PL=[],CL=[];
+const curL=()=>{const q=$('#pq').value.trim();return PL.filter(x=>!q||(x.name+x.sid).includes(q))};
+const cnt=()=>$('#pcnt').textContent=`(แจ้งเตือนเปิด ${PL.filter(x=>x.notify).length}/${PL.length})`;
+async function loadPl(){const r=await call('adminPrefs');PL=r.list||[];CL=r.courses||[];drawPl()}
 function drawPl(){
-  const q=$('#pq').value.trim(),cols=`minmax(0,1fr) repeat(${1+OP.length},60px)`;
-  const h=`<div class="plr plh" style="grid-template-columns:${cols}"><span></span><span>แจ้งเตือน</span>${OP.map(o=>`<span title="${esc(o.name)}">${esc(o.name.slice(0,14))}</span>`).join('')}</div>`;
-  $('#pl').innerHTML=h+PL.filter(x=>!q||(x.name+x.sid).includes(q)).map(x=>`<div class="plr" style="grid-template-columns:${cols}"><span>${esc(x.name)}</span><label class="tg sm"><input type="checkbox" data-sid="${esc(x.sid)}"${x.notify?' checked':''}><i></i></label>${OP.map(o=>`<label class="tg sm"><input type="checkbox" data-sid="${esc(x.sid)}" data-c="${esc(o.id)}"${(x.shown||[]).includes(o.id)?' checked':''}><i></i></label>`).join('')}</div>`).join('');
-  $('#pcnt').textContent=`(แจ้งเตือนเปิด ${PL.filter(x=>x.notify).length}/${PL.length})`;
+  $('#pl').innerHTML=curL().map(x=>`<div class="plr" style="grid-template-columns:minmax(0,1fr) 60px"><span>${esc(x.name)}</span><label class="tg sm"><input type="checkbox" data-sid="${esc(x.sid)}"${x.notify?' checked':''}><i></i></label></div>`).join('');
+  cnt();drawVm();
+}
+function drawVm(){
+  const el=$('#vm'),sl=el.scrollLeft,st=el.scrollTop,cols=`150px repeat(${CL.length},96px)`;
+  const h=`<div class="plr plh vh" style="grid-template-columns:${cols}"><span></span>${CL.map(c=>{const all=PL.length&&PL.every(p=>p.vis[c.id]);return `<span title="${esc(c.name)}">${esc(c.name.slice(0,24))}<br><button class="pill" data-all="${esc(c.id)}">${all?'ล้างทั้งหมด':'เลือกทั้งหมด'}</button></span>`}).join('')}</div>`;
+  el.innerHTML=h+curL().map(x=>`<div class="plr" style="grid-template-columns:${cols}"><span class="nm">${esc(x.name)}</span>${CL.map(c=>`<label><input type="checkbox" class="vc" data-sid="${esc(x.sid)}" data-c="${esc(c.id)}"${x.vis[c.id]?' checked':''}></label>`).join('')}</div>`).join('');
+  el.scrollLeft=sl;el.scrollTop=st;
 }
 $('#pq').oninput=drawPl;
 $('#pl').onchange=async e=>{
   const i=e.target,sid=i.dataset.sid;if(!sid)return;
-  const x=PL.find(p=>p.sid===sid),c=i.dataset.c;
-  const r=c?await call('adminSetShow',{target:sid,courseId:c,on:i.checked}):await call('adminSetNotify',{target:sid,on:i.checked});
+  const r=await call('adminSetNotify',{target:sid,on:i.checked});
   if(!r.ok){i.checked=!i.checked;$('#amsg').textContent=r.error;return}
-  if(c){x.shown=(x.shown||[]).filter(k=>k!==c);if(i.checked)x.shown.push(c)}else{x.notify=i.checked;$('#pcnt').textContent=`(แจ้งเตือนเปิด ${PL.filter(p=>p.notify).length}/${PL.length})`}
+  PL.find(p=>p.sid===sid).notify=i.checked;cnt();
+};
+$('#vm').onchange=async e=>{
+  const i=e.target,sid=i.dataset.sid,c=i.dataset.c;if(!sid||!c)return;
+  const r=await call('adminSetShow',{target:sid,courseId:c,on:i.checked});
+  if(!r.ok){i.checked=!i.checked;$('#amsg').textContent=r.error;return}
+  PL.find(p=>p.sid===sid).vis[c]=i.checked;drawVm();
+};
+$('#vm').onclick=async e=>{
+  const b=e.target.closest('[data-all]');if(!b)return;
+  const c=b.dataset.all,on=!PL.every(p=>p.vis[c]);b.disabled=true;
+  const r=await call('adminSetShowAll',{courseId:c,on});
+  if(!r.ok){b.disabled=false;$('#amsg').textContent=r.error;return}
+  PL.forEach(p=>p.vis[c]=on);drawVm();
 };
 $('#tc').onchange=()=>{$('#tnw').hidden=$('#tc').value!==''};
 $('#tdb').onclick=()=>{S.off=0;SEL=null;render()};
@@ -653,7 +681,6 @@ document.addEventListener('click',e=>{
   if(t.dataset.th){ev('theme',t.dataset.th);return theme(t.dataset.th)}
   if(t.dataset.v){S.v=t.dataset.v;ev('view',S.v);sheet(null);return render(true)}
   if(t.dataset.s){S.s=t.dataset.s;ev('sort',S.s);return render(true)}
-  if(t.dataset.sub!==undefined){S.sub=S.sub===t.dataset.sub?'':t.dataset.sub;$('#sub').value=S.sub;ev('filter_course',S.sub);return render()}
   if(t.classList.contains('dc')){SEL=+t.dataset.k;ev('cal_day',new Date(SEL).toISOString().slice(0,10));return render()}
   if(t.id==='mask'){if(e.target.id==='mask')t.classList.remove('show');return}
   if(e.target.closest('.ck')){
@@ -665,7 +692,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.target.classList.contains('r')||e.target.classList.contains('it')))openM(e.target.dataset.id);
 });
 $('#q').oninput=e=>{S.q=e.target.value;render()};
-$('#sub').onchange=e=>{S.sub=e.target.value;ev('filter_course',S.sub);render()};
 $('#ty').onchange=e=>{S.ty=e.target.value;ev('filter_type',S.ty);render()};
 $('#hd').onchange=e=>{S.hd=e.target.checked;ev('hide_done',S.hd);render()};
 $('#pv').onclick=()=>{S.off--;ev('month',S.off);render()};$('#nx').onclick=()=>{S.off++;ev('month',S.off);render()};
