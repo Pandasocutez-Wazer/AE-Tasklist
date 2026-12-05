@@ -82,6 +82,8 @@ button,input,select{font:inherit;color:inherit}
 .dd.o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}.dd.x{opacity:.3}
 .pill i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .hd1{font-weight:500;margin-top:16px}
+.wl{margin:6px 0 14px 20px;padding:0;line-height:1.9}
+.wn{padding:12px 14px;border-radius:14px;border:1px dashed var(--bd);background:var(--card);font-size:.85rem;line-height:1.6;margin-bottom:6px}
 .hd2{font-size:.8rem;color:var(--mut);margin:10px 2px 4px}
 .it{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--bd);border-left:6px solid var(--c);border-radius:14px;background:var(--card);cursor:pointer;margin-top:6px;transition:transform .25s}
 .it:hover{transform:translateX(4px)}
@@ -350,7 +352,7 @@ const DEMO_T=[
 ];
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let SUB={},T=[],done=[],SIG='',NOTIFY=true,EVQ=[],OPT=[],OPTS='',SID='',TOK='',CAN=false,AT='',pending=0,poll=0,ldT=0;
-const API_URL='https://script.google.com/macros/s/AKfycbwNNQ_7nW3n7Btbb5bQ5zUjqhFd2usV7Wa99gzIMoogX9570btyZLzkK0N4PASSqdQnaA/exec'; // ← วาง Web App URL จาก Apps Script ตรงนี้ (ว่างไว้ = โหมดสาธิต)
+const API_URL='https://script.google.com/macros/s/AKfycby156_QhFi_PCkjpJ27V4FFP5D3PMRkLb_35AbtzWtb0KSgkFDHeB0k_rmCSbRrFXslBA/exec'; // ← วาง Web App URL จาก Apps Script ตรงนี้ (ว่างไว้ = โหมดสาธิต)
 const ADMIN_DEMO='6920504529',PAL=['#6366f1','#10b981','#f59e0b','#ec4899','#0ea5e9','#8b5cf6','#ef4444','#14b8a6'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(a,d={}){
@@ -363,7 +365,7 @@ async function demo(a,d){
   await sleep(a==='login'||a==='load'?900:250);
   const k='dd_'+d.sid;
   if(a==='login')return{ok:true,token:'demo',name:'นิสิตตัวอย่าง',canAdmin:d.sid===ADMIN_DEMO};
-  if(a==='load')return{ok:true,optional:[{id:'x1',name:'เศรษฐศาสตร์ 01999041 (ตัวอย่าง)',shown:LS('dd_x1')==='1'}],tasks:DEMO_T,courses:Object.fromEntries(Object.entries(DEMO_SUB).map(([i,v])=>[i,v[0]])),done:JSON.parse(LS(k)||'[]')};
+  if(a==='load')return{ok:true,visible:Object.values(DEMO_SUB).map(v=>v[0]),optional:[{id:'x1',name:'เศรษฐศาสตร์ 01999041 (ตัวอย่าง)',shown:LS('dd_x1')==='1'}],tasks:DEMO_T,courses:Object.fromEntries(Object.entries(DEMO_SUB).map(([i,v])=>[i,v[0]])),done:JSON.parse(LS(k)||'[]')};
   if(a==='toggle'){const s=new Set(JSON.parse(LS(k)||'[]'));d.done?s.add(d.id):s.delete(d.id);LS(k,JSON.stringify([...s]));return{ok:true,done:[...s]}}
   if(a==='setShow'){LS('dd_x1',d.on?'1':'0');return{ok:true}}
   if(a==='adminPrefs')return{ok:true,courses:[{id:'m',name:'Engineering Mathematics'},{id:'a',name:'เครื่องจักรกลเกษตร'}],list:[1,2,3].map(i=>({sid:'690000000'+i,name:'นิสิตตัวอย่าง '+i,notify:i!==2,vis:{m:true,a:i!==2}}))};
@@ -387,6 +389,18 @@ function flush(b){
 }
 setInterval(()=>flush(),20000);addEventListener('pagehide',()=>flush(1));
 const paintNt=()=>$$('.ntc').forEach(i=>i.checked=NOTIFY);
+function welcome(v){
+  ev('welcome',v.length+' วิชา');
+  $('#mask').classList.remove('full');$('#modal').className='glass modal';
+  $('#modal').innerHTML=`<h2>ยินดีต้อนรับ</h2>
+  <div class="hd2">วิชาที่คุณจะเห็นงานในหน้านี้ (${v.length})</div>
+  ${v.length?`<ul class="wl">${v.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<div class="empty">ผู้ดูแลระบบยังไม่ได้เลือกวิชาที่แสดงให้คุณ</div>'}
+  <div class="wn"><b>หมายเหตุ</b><br>งานจากวิชาตัวเลือกของนิสิตบางคนจะไม่แสดงในเว็บนี้ เพราะผู้ดูแลระบบไม่สามารถเข้าถึงข้อมูลใน Google Classroom ของนิสิตที่เลือกเรียนวิชาตัวเลือกอื่นๆ ได้ หากวิชาของคุณไม่อยู่ในรายการด้านบน คุณสามารถกด "เพิ่มงานของฉัน" เพื่อเพิ่มงานด้วยตัวเองได้ งานที่เพิ่มจะแสดงเฉพาะในบัญชีของคุณ</div>
+  <button class="btn" id="wok">รับทราบ</button><button class="btn gray" id="wadd">＋ เพิ่มงานของฉัน</button>`;
+  $('#mask').classList.add('show');
+  $('#wok').onclick=()=>$('#mask').classList.remove('show');
+  $('#wadd').onclick=()=>myForm(null);
+}
 function drawEl(){$('#eltw').hidden=!OPT.length;$('#elp').innerHTML=OPT.map(o=>`<label class="tg rowtg"><span>${esc(o.name)}</span><input type="checkbox" data-el="${esc(o.id)}"${o.shown?' checked':''}><i></i></label>`).join('')}
 $('#elb').onclick=()=>{$('#elp').hidden=!$('#elp').hidden};
 function myForm(x){
@@ -540,7 +554,9 @@ function theme(t){document.documentElement.dataset.theme=t;LS('theme',t);$$('[da
 async function enter(){
   $('#login').hidden=true;$('#app').hidden=false;$('#dev').hidden=!CAN;$('#dev2').hidden=!CAN;
   loading(true);const t0=Date.now();
-  await loadData();await sleep(Math.max(0,1400-(Date.now()-t0)));loading(false);
+  const r=await loadData();await sleep(Math.max(0,1400-(Date.now()-t0)));loading(false);
+  const dk='wd_'+SID,day=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  if(r&&r.ok&&LS(dk)!==day){LS(dk,day);welcome(r.visible||[])}
   clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!pending&&SID)loadData()},20000);
 }
 function logout(){
