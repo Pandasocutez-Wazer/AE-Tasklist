@@ -462,6 +462,7 @@ const ft=t=>new Date(t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-dig
 function status(x){
   if(x.ty==='ann')return['s-none','ประกาศ'];
   if(done.includes(x.id)&&x.ty==='work')return['s-ok','ทำแล้ว ✓'];
+  if(!x.due)return['s-none','ไม่มีกำหนดส่ง'];
   const l=x.due-Date.now();
   if(l<0)return['s-over',x.ty==='appt'?'ผ่านแล้ว':'เลยกำหนด'];
   const d=Math.floor(l/D),h=Math.floor(l%D/H),m=Math.floor(l%H/6e4);
@@ -480,7 +481,7 @@ function items(){
 }
 function stats(){
   const w=T.filter(x=>x.ty==='work'),dn=x=>done.includes(x.id);
-  const c=[['งานใหม่ (48 ชม.)',T.filter(x=>Date.now()-x.up<48*H).length],['ด่วน (< 24 ชม.)',w.filter(x=>!dn(x)&&x.due>Date.now()&&x.due-Date.now()<D).length],['เลยกำหนด',w.filter(x=>!dn(x)&&x.due<Date.now()).length],['ทำแล้ว',w.filter(dn).length+'/'+w.length]];
+  const c=[['งานใหม่ (48 ชม.)',T.filter(x=>Date.now()-x.up<48*H).length],['ด่วน (< 24 ชม.)',w.filter(x=>!dn(x)&&x.due>Date.now()&&x.due-Date.now()<D).length],['เลยกำหนด',w.filter(x=>!dn(x)&&x.due&&x.due<Date.now()).length],['ทำแล้ว',w.filter(dn).length+'/'+w.length]];
   $('#stats').innerHTML=c.map((x,i)=>`<div class="glass st" style="animation-delay:${i*.08}s"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
 }
 function row(x,i){
@@ -489,7 +490,7 @@ function row(x,i){
   return `<div class="glass r${done.includes(x.id)&&w?' done':''}" style="--c:${c};animation-delay:${Math.min(i,10)*.04}s" data-id="${x.id}" tabindex="0">
   <label class="ck" ${w?'':'style="visibility:hidden"'}><input type="checkbox" ${done.includes(x.id)?'checked':''} aria-label="ทำแล้ว"><i>✓</i></label>
   <div class="m"><b>${esc(x.t)}</b><small>${esc(SUB[x.s][0])}<span class="tag">${TY[x.ty]}</span>${isNew?'<span class="tag new">ใหม่</span>':''}${x.mine?'<span class="tag" style="background:var(--ac2)">ของฉัน</span>':''}</small></div>
-  <div class="dts">${w?`<div class="dt"><small>เริ่มส่งได้</small>${fd(x.st)}</div>`:''}${x.due?`<div class="dt"><small>${w?'ส่งภายใน':'วัน-เวลา'}</small>${fd(x.due)} · ${ft(x.due)}</div>`:'<div class="dt"><small>อัปเดต</small>'+fd(x.up)+'</div>'}</div>
+  <div class="dts">${w?`<div class="dt"><small>เริ่มส่งได้</small>${fd(x.st)}</div>`:''}${x.due?`<div class="dt"><small>${w?'ส่งภายใน':'วัน-เวลา'}</small>${fd(x.due)} · ${ft(x.due)}</div>`:(w?'<div class="dt"><small>กำหนดส่ง</small>ไม่มีกำหนด (ส่งได้เรื่อยๆ)</div>':'<div class="dt"><small>อัปเดต</small>'+fd(x.up)+'</div>')}</div>
   <div class="cd ${cl}">${tx}</div></div>`;
 }
 function render(anim){
@@ -529,7 +530,7 @@ function openM(id){
   $('#mask').classList.remove('full');$('#modal').className='glass modal';
   $('#modal').innerHTML=`<div class="bar" style="background:${SUB[x.s][1]}"></div><h2>${esc(x.t)}</h2><dl class="info">
   <dt>ประเภท</dt><dd>${TY[x.ty]}</dd><dt>วิชา</dt><dd>${esc(SUB[x.s][0])}</dd><dt>อัปเดตเมื่อ</dt><dd>${fd(x.up)} · ${ft(x.up)}</dd>
-  ${w?`<dt>เริ่มส่งได้</dt><dd>${fdl(x.st)}</dd>`:''}${x.due?`<dt>${w?'กำหนดส่ง':'วัน-เวลา'}</dt><dd>${fdl(x.due)}<br>${ft(x.due)}</dd>`:''}
+  ${w?`<dt>เริ่มส่งได้</dt><dd>${fdl(x.st)}</dd>`:''}${x.due?`<dt>${w?'กำหนดส่ง':'วัน-เวลา'}</dt><dd>${fdl(x.due)}<br>${ft(x.due)}</dd>`:(w?'<dt>กำหนดส่ง</dt><dd>ไม่มีกำหนดส่ง (ส่งได้เรื่อยๆ)</dd>':'')}
   <dt>สถานะ</dt><dd>${tx}</dd><dt>รายละเอียด</dt><dd class="p">${esc(x.d)}</dd></dl>
   ${x.link?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">เปิดใน Classroom</a>`:''}${x.mine?'<button class="btn" id="me">แก้ไขงานนี้</button><button class="btn danger" id="md">ลบงานนี้</button>':''}<button class="btn gray" id="mc">ปิด</button>`;
   $('#mask').classList.add('show');$('#mc').focus();$('#mc').onclick=()=>$('#mask').classList.remove('show');
