@@ -61,7 +61,7 @@ button,input,select{font:inherit;color:inherit}
 .dt{font-size:.82rem;line-height:1.35}.dt small{display:block;color:var(--mut);font-size:.7rem}
 .dts{display:flex;gap:18px;grid-column:2/3}
 .cd{grid-column:3;grid-row:1/3;font-size:.78rem;font-weight:500;padding:6px 12px;border-radius:99px;color:#fff;text-align:center;white-space:nowrap}
-.s-over{background:#64748b}.s-urg{background:#ef4444;animation:glow 2s infinite}.s-soon{background:#f59e0b}.s-ok{background:#22c55e}.s-none{background:var(--mut)}
+.s-over{background:#64748b}.s-urg{background:#ef4444;animation:glow 2s infinite}.s-soon{background:#f59e0b}.s-ok{background:#22c55e}.s-none{background:var(--mut)}.s-open{background:#0ea5e9}
 @keyframes glow{50%{box-shadow:0 0 0 4px rgba(239,68,68,.25),0 0 18px 3px rgba(239,68,68,.5)}}
 .ck{position:relative;width:26px;height:26px}
 .ck input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
@@ -462,7 +462,7 @@ const ft=t=>new Date(t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-dig
 function status(x){
   if(x.ty==='ann')return['s-none','ประกาศ'];
   if(done.includes(x.id)&&x.ty==='work')return['s-ok','ทำแล้ว ✓'];
-  if(!x.due)return['s-none','ไม่มีกำหนดส่ง'];
+  if(!x.due)return['s-open','ไม่มีกำหนดส่ง'];
   const l=x.due-Date.now();
   if(l<0)return['s-over',x.ty==='appt'?'ผ่านแล้ว':'เลยกำหนด'];
   const d=Math.floor(l/D),h=Math.floor(l%D/H),m=Math.floor(l%H/6e4);
